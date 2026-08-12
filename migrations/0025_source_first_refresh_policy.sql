@@ -1,0 +1,44 @@
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+UPDATE source_registry
+SET
+  scan_frequency_minutes = 4320,
+  max_data_age_hours = 96,
+  updated_at = now()
+WHERE source_id IN (
+  'ABC_CREDITCARD_SPECIAL_OFFERS_NATIONAL_V1',
+  'ICBC_CREDITCARD_OFFERS_WEB_COLUMN_V1',
+  'CMBC_CREDITCARD_OFFERS_SEVEN_CATEGORIES_V1',
+  'CGB_CREDITCARD_PUBLIC_OFFERS_CHANNEL_V1',
+  'BOCOM_CREDITCARD_PUBLIC_ACTIVITY_DIRECTORY_V1',
+  'SPDB_CREDITCARD_HOMEPAGE_CAMPAIGNS_V1',
+  'PSBC_CREDITCARD_NATIONAL_OFFERS_V1'
+);
+
+DO $$
+BEGIN
+  IF (
+    SELECT count(*)
+    FROM source_registry
+    WHERE source_id IN (
+      'ABC_CREDITCARD_SPECIAL_OFFERS_NATIONAL_V1',
+      'ICBC_CREDITCARD_OFFERS_WEB_COLUMN_V1',
+      'CMBC_CREDITCARD_OFFERS_SEVEN_CATEGORIES_V1',
+      'CGB_CREDITCARD_PUBLIC_OFFERS_CHANNEL_V1',
+      'BOCOM_CREDITCARD_PUBLIC_ACTIVITY_DIRECTORY_V1',
+      'SPDB_CREDITCARD_HOMEPAGE_CAMPAIGNS_V1',
+      'PSBC_CREDITCARD_NATIONAL_OFFERS_V1'
+    )
+      AND scan_frequency_minutes = 4320
+      AND max_data_age_hours = 96
+  ) <> 7 THEN
+    RAISE EXCEPTION 'source-first refresh policy did not update all seven sources';
+  END IF;
+END
+$$;
+
+INSERT INTO schema_migrations (version) VALUES (25);
+
+COMMIT;

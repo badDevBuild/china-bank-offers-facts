@@ -1,0 +1,48 @@
+{
+  "name": "china-bank-offers-facts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Public source candidate for the China Bank Offers Facts MCP service.",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "verify:public-candidate": "node scripts/verify-public-release.mjs --candidate",
+    "verify:public-release": "node scripts/verify-public-release.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1089.0",
+    "@coinbase/x402": "2.1.0",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "@x402/core": "2.18.0",
+    "@x402/evm": "2.18.0",
+    "@x402/express": "2.18.0",
+    "@x402/extensions": "2.18.0",
+    "@x402/fetch": "2.18.0",
+    "@x402/mcp": "2.18.0",
+    "cheerio": "1.2.0",
+    "express": "5.2.1",
+    "postgres": "3.4.9",
+    "ulid": "3.0.2",
+    "undici": "7.28.0",
+    "viem": "2.55.2",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.2.2",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  },
+  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
+}

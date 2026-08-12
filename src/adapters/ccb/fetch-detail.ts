@@ -1,0 +1,12 @@
+import { ccbHomepageOfferSource } from "../../sources/ccb.js";
+import type { FetchedIcbcDetail } from "../icbc/fetch-detail.js";
+import type { IcbcListCandidate } from "../icbc/list.js";
+import { fetchImageCampaignDetail } from "../image-campaign-fetch.js";
+import { extractCcbAuditedDetailUrl, parseCcbCampaignHtml } from "./index.js";
+
+const CAMPAIGN_PATH = /^\/(?:chn\/html1\/subject|cn\/html1\/office\/xyk\/subject)\/\d{2}\/\d{2}\/[A-Za-z0-9]+\/index\.html$/u;
+export function assertCcbCampaignUrl(value: string): URL { const url = new URL(value); if (url.origin !== "https://www.ccb.com" || !CAMPAIGN_PATH.test(url.pathname) || url.search || url.hash || url.username || url.password) throw new Error("CCB detail URL is outside the audited official pattern"); return url; }
+function assertImageUrl(value: string, campaignUrl: string): URL { const url = new URL(value); const directory = new URL(campaignUrl).pathname.replace(/(?:index|detail)\.html$/u, ""); if (url.origin !== "https://www.ccb.com" || !url.pathname.startsWith(directory) || !/\.(?:jpe?g|png|webp)$/iu.test(url.pathname) || url.search || url.hash || url.username || url.password) throw new Error("CCB image URL is outside the audited campaign directory"); return url; }
+function assertLinkedDetailUrl(value: string, campaignUrl: string): URL { const url = new URL(value); const expected = new URL(campaignUrl).pathname.replace(/index\.html$/u, "detail.html"); if (url.origin !== "https://www.ccb.com" || url.pathname !== expected || url.search || url.hash || url.username || url.password) throw new Error("CCB linked detail URL is outside the audited campaign directory"); return url; }
+export function assertCcbDetailMatchesCandidate(candidate: IcbcListCandidate, fetched: FetchedIcbcDetail): void { if (candidate.canonical_url !== fetched.snapshot.final_url || fetched.detail.page_title.trim().length === 0 || fetched.rule_evidence.length === 0) throw new Error("CCB list and detail evidence do not match"); }
+export async function fetchCcbCampaignDetail(sourceUrl: string, dependencies: { readonly fetcher: typeof fetch; readonly now: () => Date }): Promise<FetchedIcbcDetail> { return fetchImageCampaignDetail({ label: "CCB", source_id: ccbHomepageOfferSource.source_id, source_url: sourceUrl, assert_campaign_url: assertCcbCampaignUrl, assert_image_url: assertImageUrl, parse: parseCcbCampaignHtml, parser_version: "ccb-campaign-v1", resolve_linked_detail: extractCcbAuditedDetailUrl, assert_linked_detail_url: assertLinkedDetailUrl }, dependencies); }

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.badDevBuild/china-bank-offers-facts",
+  "title": "China Bank Offers Facts",
+  "description": "Official-source China bank card offer facts for agents; free bank list and paid factual search.",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agent-offers-api-replitzip.replit.app/mcp"
+    }
+  ]
+}
