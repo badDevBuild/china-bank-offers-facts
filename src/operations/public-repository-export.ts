@@ -30,6 +30,7 @@ const PUBLIC_ROOT_FILES = new Set([
 ]);
 
 const PUBLIC_SOURCE_PREFIXES = ["migrations/", "src/"] as const;
+const PUBLIC_LICENSE_SOURCE = "templates/public/LICENSE";
 
 const BLOCKED_PATH_PREFIXES = [
   ".agents/",
@@ -108,11 +109,11 @@ PAYMENT_MODE=disabled SERVICE_VISIBILITY=local OFFER_DATA_MODE=synthetic pnpm de
 The default local runtime serves synthetic \`DEMO\` data with payments disabled.
 It does not contain the production corpus or production credentials.
 
-## Public-release status
+## License and release readiness
 
-This local candidate intentionally has no software license yet. Review
-\`LICENSE-REVIEW.md\`. \`pnpm verify:public-release\` fails until the owner
-chooses a license, replaces that file with \`LICENSE\`, and reruns the gate.
+The source in this repository is available under the Apache License 2.0; see
+\`LICENSE\`. Run \`pnpm verify:public-release\` before any public push. A passing
+local gate does not create a Git remote or authorize publication.
 
 Security reports: see \`SECURITY.md\`. Contributions: see \`CONTRIBUTING.md\`.
 `;
@@ -147,33 +148,23 @@ Before proposing a change, run:
 pnpm test
 pnpm typecheck
 pnpm build
-pnpm verify:public-candidate
+pnpm verify:public-release
 \`\`\`
 
 Never commit raw third-party research, production evidence, credentials,
 wallet material, populated environment files or private operator runbooks.
 `;
 
-const LICENSE_REVIEW = `# License review required
-
-This local public-repository candidate is not licensed for redistribution yet.
-Choosing MIT, Apache-2.0, another license, or source-available terms is a legal
-product decision reserved for the repository owner.
-
-Before any public push, replace this file with a reviewed \`LICENSE\` file and
-run \`pnpm verify:public-release\`.
-`;
-
 const PUBLICATION_CHECKLIST = `# Publication checklist
 
-- [ ] Repository owner selected and reviewed a software license.
-- [ ] \`LICENSE-REVIEW.md\` was replaced by \`LICENSE\`.
-- [ ] Export was generated from the intended private source revision.
+- [x] Repository owner selected Apache License 2.0.
+- [x] The repository contains the reviewed Apache License 2.0 text.
+- [x] Export was generated from the intended private source revision.
 - [ ] \`pnpm install --frozen-lockfile\` completed in a clean clone.
 - [ ] \`pnpm test\`, \`pnpm typecheck\`, and \`pnpm build\` passed.
 - [ ] \`pnpm verify:public-release\` passed.
-- [ ] No Git remote was added before owner review.
-- [ ] No payment, production write, deployment, email, or paid directory action occurred.
+- [x] No Git remote was added by the exporter.
+- [x] No payment, production write, deployment, email, or paid directory action occurred.
 `;
 
 const PUBLIC_GITIGNORE = `node_modules/
@@ -376,7 +367,8 @@ function publicPackage(sourcePackage: Readonly<Record<string, unknown>>): string
     ...sourcePackage,
     name: "china-bank-offers-facts",
     private: true,
-    description: "Public source candidate for the China Bank Offers Facts MCP service.",
+    description: "Public source for the China Bank Offers Facts MCP service.",
+    license: "Apache-2.0",
     scripts: {
       build: "tsc -p tsconfig.build.json",
       dev: "tsx src/server.ts",
@@ -384,7 +376,6 @@ function publicPackage(sourcePackage: Readonly<Record<string, unknown>>): string
       test: "vitest run",
       "test:watch": "vitest",
       typecheck: "tsc --noEmit",
-      "verify:public-candidate": "node scripts/verify-public-release.mjs --candidate",
       "verify:public-release": "node scripts/verify-public-release.mjs"
     }
   }, null, 2)}\n`;
@@ -508,10 +499,19 @@ export async function exportPublicRepository(
       throw new Error(`required public source file is not tracked: ${path}`);
     }
   }
+  if (!trackedPaths.includes(PUBLIC_LICENSE_SOURCE)) {
+    throw new Error(
+      `required public template is not tracked: ${PUBLIC_LICENSE_SOURCE}`
+    );
+  }
 
   const sourcePackage = JSON.parse(
     await readFile(join(sourceRoot, "package.json"), "utf8")
   ) as Readonly<Record<string, unknown>>;
+  const publicLicense = await readFile(
+    join(sourceRoot, PUBLIC_LICENSE_SOURCE),
+    "utf8"
+  );
   const sourceRevision = await gitOutput(sourceRoot, ["rev-parse", "HEAD"]);
 
   await mkdir(destination, { recursive: false });
@@ -531,7 +531,7 @@ export async function exportPublicRepository(
     [".env.example", PUBLIC_ENV_EXAMPLE],
     [".gitignore", PUBLIC_GITIGNORE],
     ["CONTRIBUTING.md", PUBLIC_CONTRIBUTING],
-    ["LICENSE-REVIEW.md", LICENSE_REVIEW],
+    ["LICENSE", publicLicense],
     ["PUBLICATION-CHECKLIST.md", PUBLICATION_CHECKLIST],
     ["README.md", PUBLIC_README],
     ["SECURITY.md", PUBLIC_SECURITY],

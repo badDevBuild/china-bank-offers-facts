@@ -10,7 +10,7 @@ Before proposing a change, run:
 pnpm test
 pnpm typecheck
 pnpm build
-pnpm verify:public-candidate
+pnpm verify:public-release
 ```
 
 Never commit raw third-party research, production evidence, credentials,

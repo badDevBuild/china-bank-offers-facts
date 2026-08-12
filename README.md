@@ -44,10 +44,10 @@ PAYMENT_MODE=disabled SERVICE_VISIBILITY=local OFFER_DATA_MODE=synthetic pnpm de
 The default local runtime serves synthetic `DEMO` data with payments disabled.
 It does not contain the production corpus or production credentials.
 
-## Public-release status
+## License and release readiness
 
-This local candidate intentionally has no software license yet. Review
-`LICENSE-REVIEW.md`. `pnpm verify:public-release` fails until the owner
-chooses a license, replaces that file with `LICENSE`, and reruns the gate.
+The source in this repository is available under the Apache License 2.0; see
+`LICENSE`. Run `pnpm verify:public-release` before any public push. A passing
+local gate does not create a Git remote or authorize publication.
 
 Security reports: see `SECURITY.md`. Contributions: see `CONTRIBUTING.md`.
